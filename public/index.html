@@ -308,7 +308,11 @@ footer {
 }
 .emergency-btn:active { transform: scale(0.97); }
 @media (max-width: 640px) {
-  .btn { padding-right: 96px; }
+  .emergency-btn {
+    min-width: 78px;
+    padding: 8px 11px;
+    font-size: 0.76rem;
+  }
 }
 body.cover-open .emergency-btn,
 html.cover-boot .emergency-btn {
