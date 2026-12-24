@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Scénario Noël 2026</title>
+<meta name="theme-color" content="#c41e3a">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="/socket.io/socket.io.js"></script>
+<style>
+:root {
+  --red: #c41e3a;
+  --dark-red: #8b0000;
+  --green: #0b6623;
+  --gold: #ffd700;
+  --cream: #fff8f0;
+  --snow: #f8f9fa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: var(--cream);
+  min-height: 100vh;
+  padding: 16px;
+  padding-bottom: 40px;
+}
+header {
+  text-align: center;
+  padding: 20px 0 10px;
+  position: relative;
+}
+header h1 {
+  font-size: 1.8rem;
+  color: var(--gold);
+  text-shadow: 0 0 10px rgba(255,215,0,0.5);
+  margin-bottom: 4px;
+}
+header .sub {
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+.reminder {
+  background: rgba(196,30,58,0.25);
+  border-left: 4px solid var(--red);
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin: 16px 0;
+  font-size: 0.95rem;
+}
+.section {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(255,215,0,0.15);
+}
+.section h2 {
+  color: var(--gold);
+  font-size: 1.15rem;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.step {
+  background: rgba(0,0,0,0.25);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  border-left: 4px solid var(--green);
+  transition: all 0.2s;
+}
+.step.done {
+  opacity: 0.55;
+  border-left-color: #666;
+}
+.step h3 {
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+  color: #fff;
+}
+.step p {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  opacity: 0.9;
+  margin-bottom: 10px;
+}
+.btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.2s;
+  margin-top: 6px;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: var(--red);
+  color: white;
+}
+.btn-primary:hover { background: var(--dark-red); }
+.btn-gold {
+  background: var(--gold);
+  color: #1a1a2e;
+}
+.btn-gold:hover { background: #ffed4e; }
+.btn-green {
+  background: var(--green);
+  color: white;
+}
+.btn-secondary {
+  background: rgba(255,255,255,0.15);
+  color: white;
+}
+.video-zone {
+  text-align: center;
+  padding: 10px 0;
+}
+#videoPreview {
+  width: 100%;
+  max-height: 200px;
+  border-radius: 10px;
+  margin: 10px 0;
+  display: none;
+  background: #000;
+}
+.status {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  margin-top: 6px;
+}
+.progress-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 3px;
+  margin: 12px 0 20px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+  width: 0%;
+  transition: width 0.4s ease;
+}
+footer {
+  text-align: center;
+  font-size: 0.8rem;
+  opacity: 0.6;
+  margin-top: 30px;
+}
+.big-signal {
+  font-size: 1.4rem;
+  font-weight: bold;
+  text-align: center;
+  padding: 20px;
+  background: rgba(255,215,0,0.15);
+  border-radius: 16px;
+  margin: 10px 0;
+  border: 2px dashed var(--gold);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎄 Scénario Noël 2026</h1>
+  <div class="sub">Coordination de la soirée — Père Noël</div>
+  <div id="syncStatus" style="font-size:0.8rem; margin-top:6px; opacity:0.7;">🔄 Connexion...</div>
+</header>
+
+<div class="reminder">
+  <strong>⚠️ Rappel important :</strong> Après l’arrivée de tout le monde, penser à <strong>refermer la porte à clés</strong> et <strong>cacher les clés</strong> !
+</div>
+
+<div class="section">
+  <h2>🔊 Préparation Enceinte Bluetooth</h2>
+  <div class="step">
+    <h3>1. Connexion à la SRS-XB23</h3>
+    <p>Avant la soirée, connectez votre téléphone en Bluetooth à l’enceinte SRS-XB23 (cachée près de la hotte).</p>
+    <button class="btn btn-secondary" onclick="checkBluetooth()">🔍 Vérifier la connexion Bluetooth</button>
+    <div class="status" id="btStatus">Non vérifié</div>
+  </div>
+  <div class="step">
+    <h3>2. Charger le son à déclencher</h3>
+    <p>Chargez le fichier audio (grelots, musique, « Coucou », etc.) qui sera joué sur l’enceinte.</p>
+    <input type="file" id="audioInput" accept="audio/*" style="display:none">
+    <button class="btn btn-secondary" onclick="document.getElementById('audioInput').click()">
+      🎵 Charger le fichier audio
+    </button>
+    <div class="status" id="audioStatus">Aucun son chargé</div>
+    <button class="btn btn-gold" id="testAudioBtn" onclick="testAudio()" disabled style="margin-top:10px;">
+      ▶️ Tester le son (sur l’enceinte)
+    </button>
+  </div>
+</div>
+
+<div class="section">
+  <h2>1️⃣ Apéro & jeux</h2>
+  <div class="step" id="step1">
+    <h3>Apéro + tirage au sort des jeux à gratter</h3>
+    <p>On commence tranquillement. Les enfants sont occupés.</p>
+    <button class="btn btn-primary" onclick="markDone(1)">Étape terminée</button>
+  </div>
+</div>
+
+<div class="section">
+  <h2>2️⃣ Entrée</h2>
+  <div class="step" id="step2">
+    <h3>On mange l’entrée</h3>
+    <p>Pendant ce temps, l’équipe prépare la suite.</p>
+    <button class="btn btn-primary" onclick="markDone(2)">Étape terminée</button>
+  </div>
+</div>
+
+<div class="section">
+  <h2>3️⃣ Changement de Papy</h2>
+  <div class="step" id="step3">
+    <h3>Papy s’éclipse vers la buanderie</h3>
+    <p><strong>Équipe</strong> : occupez les enfants pendant que le Père Noël va se changer.</p>
+    <button class="btn btn-primary" onclick="markDone(3)">Papy est parti se changer</button>
+  </div>
+  <div class="step" id="step4">
+    <h3>Papy en costume</h3>
+    <p>Papy se change dans la buanderie et met son costume. Attendez le signal de l’équipe.</p>
+    <button class="btn btn-primary" onclick="markDone(4)">Costume prêt</button>
+  </div>
+  <div class="step" id="step5">
+    <h3>Signal de sortie</h3>
+    <p>L’équipe donne le signal → Papy sort avec les sacs, les cache derrière la porte d’entrée, se cache et attend.</p>
+    <button class="btn btn-primary" onclick="markDone(5)">Signal donné — Papy sort</button>
+  </div>
+</div>
+
+<div class="section">
+  <h2>4️⃣ Préparation de la scène</h2>
+  <div class="step" id="step6">
+    <h3>Ouvrir le rideau de la porte-fenêtre</h3>
+    <p>Pour bien voir passer le Père Noël.</p>
+    <button class="btn btn-green" onclick="markDone(6)">Rideau ouvert</button>
+  </div>
+  <div class="step" id="step7">
+    <h3>Allumer la lampe extérieure</h3>
+    <p><strong>Signal de départ</strong> du Père Noël.</p>
+    <button class="btn btn-gold" onclick="markDone(7)">💡 Lampe allumée — GO !</button>
+  </div>
+</div>
+
+<div class="section">
+  <h2>5️⃣ Apparition du Père Noël</h2>
+  <div class="big-signal" id="grelots">
+    🔔 Signal Grelots
+  </div>
+  <div class="step" id="step8">
+    <h3>Déclencher l’enceinte (SRS-XB23)</h3>
+    <p>Au bruit des grelots → le son préchargé est joué sur l’enceinte. Approchez les enfants de la porte-fenêtre.</p>
+    <button class="btn btn-primary" onclick="triggerSpeaker()">🔊 Déclencher l’enceinte</button>
+    <button class="btn btn-primary" onclick="markDone(8)" style="margin-top:8px;">Enfants à la fenêtre</button>
+  </div>
+  <div class="step" id="step9">
+    <h3>Père Noël apparaît</h3>
+    <p>Derrière la porte-fenêtre : coucou, s’attarde un peu et s’en va.<br>
+    <em>(L’enceinte peut dire « Coucou » en même temps)</em></p>
+    <button class="btn btn-gold" onclick="sayCoucou()">👋 Coucou !</button>
+    <button class="btn btn-primary" onclick="markDone(9)" style="margin-top:8px;">Père Noël est parti</button>
+  </div>
+</div>
+
+<div class="section">
+  <h2>6️⃣ Fin de la scène</h2>
+  <div class="step" id="step10">
+    <h3>Feindre de ne pas ouvrir la porte</h3>
+    <p>Vous feignez de ne pas arriver à ouvrir la porte d’entrée → cela laisse le temps à Papy de repartir au garage.</p>
+    <button class="btn btn-primary" onclick="markDone(10)">Papy est reparti au garage</button>
+  </div>
+</div>
+
+<div class="section">
+  <h2>🎬 Vidéo finale — Père Noël s’envole</h2>
+  <div class="video-zone">
+    <p style="margin-bottom:12px;">Chargez la vidéo à l’avance. Elle sera prête à être lancée / sauvegardée dans la galerie au moment voulu.</p>
+    <input type="file" id="videoInput" accept="video/*" style="display:none">
+    <button class="btn btn-secondary" onclick="document.getElementById('videoInput').click()">
+      📁 Charger la vidéo
+    </button>
+    <div class="status" id="videoStatus">Aucune vidéo chargée</div>
+    <video id="videoPreview" controls></video>
+    <button class="btn btn-gold" id="launchVideoBtn" onclick="launchFinalVideo()" disabled>
+      🚀 Lancer la vidéo + Ajouter à la galerie
+    </button>
+    <p style="font-size:0.8rem; margin-top:8px; opacity:0.7;">
+      Sur la plupart des téléphones, le téléchargement permet d’enregistrer la vidéo dans la galerie / Photos.
+    </p>
+  </div>
+</div>
+
+<footer>
+  Scénario Noël 2026 • Bonne soirée magique ✨<br>
+  Enceinte : SRS-XB23 (cachée près de la hotte)<br>
+  <button onclick="resetScenario()" style="margin-top:12px; background:transparent; border:1px solid rgba(255,255,255,0.3); color:#aaa; padding:6px 12px; border-radius:6px; font-size:0.75rem;">Réinitialiser le scénario (tous)</button>
+</footer>
+
+<script>
+const socket = io();
+
+let videoFile = null;
+let videoUrl = null;
+let audioFile = null;
+let audioUrl = null;
+let audioElement = null;
+const totalSteps = 10;
+let completed = new Set();
+let isUpdatingFromRemote = false;
+
+function updateProgress() {
+  const pct = (completed.size / totalSteps) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+}
+
+function applyCompletedState(steps) {
+  isUpdatingFromRemote = true;
+  completed = new Set(steps || []);
+  
+  for (let i = 1; i <= totalSteps; i++) {
+    const el = document.getElementById('step' + i);
+    if (!el) continue;
+    const isDone = completed.has(i);
+    el.classList.toggle('done', isDone);
+    const btn = el.querySelector('button');
+    if (btn) btn.disabled = isDone;
+  }
+  updateProgress();
+  isUpdatingFromRemote = false;
+}
+
+function markDone(n) {
+  if (isUpdatingFromRemote) return;
+  
+  completed.add(n);
+  fetch('/api/state', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ completed: Array.from(completed) })
+  }).catch(err => {
+    console.error(err);
+    alert('Erreur de synchronisation');
+  });
+  
+  if (navigator.vibrate) navigator.vibrate(50);
+}
+
+// Temps réel via Socket.io
+socket.on('connect', () => {
+  document.getElementById('syncStatus').textContent = '✅ Connecté';
+  document.getElementById('syncStatus').style.color = '#90ee90';
+});
+
+socket.on('disconnect', () => {
+  document.getElementById('syncStatus').textContent = '⚠️ Déconnecté';
+  document.getElementById('syncStatus').style.color = '#ff6b6b';
+});
+
+socket.on('state', (data) => {
+  applyCompletedState(data.completed || []);
+});
+
+function resetScenario() {
+  if (confirm('Réinitialiser toutes les étapes pour tout le monde ?')) {
+    fetch('/api/reset', { method: 'POST' });
+  }
+}
+
+// --- Audio Bluetooth (local) ---
+document.getElementById('audioInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  audioFile = file;
+  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  audioUrl = URL.createObjectURL(file);
+  
+  if (audioElement) audioElement.pause();
+  audioElement = new Audio(audioUrl);
+  audioElement.preload = 'auto';
+  
+  document.getElementById('audioStatus').textContent = '✅ Son prêt : ' + file.name;
+  document.getElementById('testAudioBtn').disabled = false;
+});
+
+function testAudio() {
+  if (!audioElement) {
+    alert('Veuillez d’abord charger un fichier audio.');
+    return;
+  }
+  audioElement.currentTime = 0;
+  audioElement.play().then(() => {
+    alert('▶️ Test lancé !\nLe son doit sortir sur l’enceinte SRS-XB23 si elle est connectée.');
+  }).catch(err => {
+    alert('Erreur de lecture : ' + err.message);
+  });
+}
+
+async function checkBluetooth() {
+  const statusEl = document.getElementById('btStatus');
+  statusEl.textContent = 'Vérification...';
+
+  if (!navigator.bluetooth) {
+    statusEl.innerHTML = '⚠️ Web Bluetooth non supporté.<br>Connectez manuellement l’enceinte.';
+    alert('Connectez la SRS-XB23 dans les réglages Bluetooth du téléphone, puis testez le son.');
+    return;
+  }
+
+  try {
+    const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+    statusEl.textContent = '✅ Appareil détecté : ' + (device.name || 'Inconnu');
+  } catch (err) {
+    statusEl.textContent = '❌ Vérification annulée';
+    alert('Connectez manuellement la SRS-XB23 dans les réglages Bluetooth.');
+  }
+}
+
+function triggerSpeaker() {
+  if (!audioElement) {
+    alert('⚠️ Aucun fichier audio chargé !');
+    return;
+  }
+  audioElement.currentTime = 0;
+  audioElement.play().then(() => {
+    if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 100]);
+    alert('🔊 Son lancé sur l’enceinte !');
+  }).catch(err => {
+    alert('Impossible de lancer le son : ' + err.message);
+  });
+  markDone(8);
+}
+
+function sayCoucou() {
+  if (audioElement) {
+    audioElement.currentTime = 0;
+    audioElement.play().catch(() => {});
+  }
+  alert('👋 Coucou !');
+  if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+}
+
+// --- Vidéo (local) ---
+document.getElementById('videoInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  videoFile = file;
+  if (videoUrl) URL.revokeObjectURL(videoUrl);
+  videoUrl = URL.createObjectURL(file);
+  
+  const preview = document.getElementById('videoPreview');
+  preview.src = videoUrl;
+  preview.style.display = 'block';
+  
+  document.getElementById('videoStatus').textContent = '✅ Vidéo prête : ' + file.name;
+  document.getElementById('launchVideoBtn').disabled = false;
+});
+
+function launchFinalVideo() {
+  if (!videoFile || !videoUrl) {
+    alert('Veuillez d’abord charger une vidéo.');
+    return;
+  }
+
+  const video = document.getElementById('videoPreview');
+  video.play().catch(() => {});
+  if (video.requestFullscreen) video.requestFullscreen().catch(() => {});
+  else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+
+  const a = document.createElement('a');
+  a.href = videoUrl;
+  a.download = videoFile.name || 'PereNoel_Envole.mp4';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  alert('🎬 Vidéo lancée et téléchargement lancé !');
+  markDone(10);
+}
+</script>
+
+</body>
+</html>
