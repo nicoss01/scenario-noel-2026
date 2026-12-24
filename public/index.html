@@ -558,25 +558,89 @@ socket.on('state', (data) => {
   applyCompletedState(data.completed || []);
 });
 
+socket.on('media', (media) => {
+  applyMedia(media || {});
+});
+
+function mediaUrl(info) {
+  return info.url + '?t=' + Date.now();
+}
+
+function applyAudio(info) {
+  if (!info) return;
+  audioFile = { name: info.name };
+  if (audioUrl && audioUrl.startsWith('blob:')) URL.revokeObjectURL(audioUrl);
+  audioUrl = mediaUrl(info);
+  if (audioElement) audioElement.pause();
+  audioElement = new Audio(audioUrl);
+  audioElement.preload = 'auto';
+  document.getElementById('audioStatus').textContent = '✅ Son prêt : ' + info.name;
+  document.getElementById('testAudioBtn').disabled = false;
+}
+
+function applyVideo(info) {
+  if (!info) return;
+  videoFile = { name: info.name };
+  if (videoUrl && videoUrl.startsWith('blob:')) URL.revokeObjectURL(videoUrl);
+  videoUrl = mediaUrl(info);
+  const preview = document.getElementById('videoPreview');
+  preview.src = videoUrl;
+  preview.style.display = 'block';
+  document.getElementById('videoStatus').textContent = '✅ Vidéo prête : ' + info.name;
+  document.getElementById('launchVideoBtn').disabled = false;
+}
+
+function applyMedia(media) {
+  if (media.audio) applyAudio(media.audio);
+  if (media.video) applyVideo(media.video);
+}
+
+async function restoreMedia() {
+  try {
+    const res = await fetch('/api/media');
+    if (!res.ok) return;
+    applyMedia(await res.json());
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+async function uploadMedia(kind, file) {
+  const res = await fetch('/api/media/' + kind, {
+    method: 'POST',
+    headers: {
+      'Content-Type': file.type || 'application/octet-stream',
+      'X-Filename': encodeURIComponent(file.name)
+    },
+    body: file
+  });
+  if (!res.ok) {
+    throw new Error('upload failed');
+  }
+  const data = await res.json();
+  return data.media[kind];
+}
+
+restoreMedia();
+
 function resetScenario() {
   if (confirm('Réinitialiser toutes les étapes pour tout le monde ?')) {
     fetch('/api/reset', { method: 'POST' });
   }
 }
 
-document.getElementById('audioInput').addEventListener('change', function(e) {
+document.getElementById('audioInput').addEventListener('change', async function(e) {
   const file = e.target.files[0];
   if (!file) return;
-  audioFile = file;
-  if (audioUrl) URL.revokeObjectURL(audioUrl);
-  audioUrl = URL.createObjectURL(file);
-
-  if (audioElement) audioElement.pause();
-  audioElement = new Audio(audioUrl);
-  audioElement.preload = 'auto';
-
-  document.getElementById('audioStatus').textContent = '✅ Son prêt : ' + file.name;
-  document.getElementById('testAudioBtn').disabled = false;
+  document.getElementById('audioStatus').textContent = 'Envoi du son...';
+  try {
+    const info = await uploadMedia('audio', file);
+    applyAudio(info);
+  } catch (err) {
+    console.error(err);
+    document.getElementById('audioStatus').textContent = '❌ Impossible d’enregistrer le son';
+    alert('Erreur lors de l’enregistrement du son.');
+  }
 });
 
 function testAudio() {
@@ -635,19 +699,18 @@ function sayCoucou() {
   if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
 }
 
-document.getElementById('videoInput').addEventListener('change', function(e) {
+document.getElementById('videoInput').addEventListener('change', async function(e) {
   const file = e.target.files[0];
   if (!file) return;
-  videoFile = file;
-  if (videoUrl) URL.revokeObjectURL(videoUrl);
-  videoUrl = URL.createObjectURL(file);
-
-  const preview = document.getElementById('videoPreview');
-  preview.src = videoUrl;
-  preview.style.display = 'block';
-
-  document.getElementById('videoStatus').textContent = '✅ Vidéo prête : ' + file.name;
-  document.getElementById('launchVideoBtn').disabled = false;
+  document.getElementById('videoStatus').textContent = 'Envoi de la vidéo...';
+  try {
+    const info = await uploadMedia('video', file);
+    applyVideo(info);
+  } catch (err) {
+    console.error(err);
+    document.getElementById('videoStatus').textContent = '❌ Impossible d’enregistrer la vidéo';
+    alert('Erreur lors de l’enregistrement de la vidéo.');
+  }
 });
 
 function launchFinalVideo() {
