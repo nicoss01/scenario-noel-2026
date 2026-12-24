@@ -1,13 +1,30 @@
-version: '3.8'
-
 services:
   noel:
     build: .
+    restart: unless-stopped
+    expose:
+      - "3000"
     ports:
-      - "3000:3000"
+      # Port hôte aléatoire : le 3000 est déjà pris par l'interface Dokploy.
+      - "3000"
     volumes:
-      - ./data:/app/data
+      - noel-data:/app/data
     environment:
       - PORT=3000
       - DB_PATH=/app/data/scenario.db
-    restart: unless-stopped
+    networks:
+      - dokploy-network
+      - default
+
+# Aucun réseau n'est créé : le serveur Dokploy n'a plus de sous-réseaux Docker libres.
+# default et dokploy-network pointent vers le réseau Dokploy déjà existant,
+# y compris quand Dokploy injecte `default` après l'ajout d'un domaine.
+networks:
+  dokploy-network:
+    external: true
+  default:
+    name: dokploy-network
+    external: true
+
+volumes:
+  noel-data:
