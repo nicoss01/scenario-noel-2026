@@ -3,47 +3,149 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Scénario Noël 2026</title>
-<meta name="theme-color" content="#c41e3a">
+<title>Mission Noel 2026</title>
+<meta name="theme-color" content="#0f3d24">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="/socket.io/socket.io.js"></script>
 <style>
 :root {
   --red: #c41e3a;
   --dark-red: #8b0000;
-  --green: #0b6623;
-  --gold: #ffd700;
-  --cream: #fff8f0;
-  --snow: #f8f9fa;
+  --green: #0f6b32;
+  --pine: #0b3d22;
+  --gold: #f0c14b;
+  --cream: #fff6e8;
+  --snow: #f8fbff;
+  --night: #07140d;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at 15% 8%, rgba(240,193,75,0.16), transparent 28%),
+    radial-gradient(circle at 88% 0%, rgba(196,30,58,0.2), transparent 26%),
+    linear-gradient(180deg, #07140d 0%, #0d2a1a 42%, #1a1012 100%);
   color: var(--cream);
   min-height: 100vh;
   padding: 16px;
   padding-bottom: 40px;
+  overflow-x: hidden;
 }
+body.splash-open { overflow: hidden; }
+.snow {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 60;
+}
+.snow span {
+  position: absolute;
+  top: -12px;
+  color: rgba(255,255,255,0.85);
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(240,193,75,0.18), transparent 32%),
+    linear-gradient(180deg, #06140c 0%, #0f3d24 48%, #3a0d16 100%);
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+.splash.hide {
+  opacity: 0;
+  visibility: hidden;
+}
+.splash-card {
+  width: min(420px, 100%);
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+.splash-wreath {
+  font-size: 3.2rem;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 0 12px rgba(240,193,75,0.45));
+}
+.splash h1 {
+  font-family: "Mountains of Christmas", cursive;
+  font-size: clamp(2.4rem, 9vw, 3.4rem);
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(240,193,75,0.45);
+  margin-bottom: 10px;
+}
+.splash-sub {
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: #ffe9c2;
+  margin-bottom: 28px;
+}
+.splash-progress {
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(240,193,75,0.35);
+  overflow: hidden;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.35);
+}
+.splash-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #c41e3a, #f0c14b, #2ecc71);
+  background-size: 200% 100%;
+  animation: candy 1.2s linear infinite;
+}
+@keyframes candy {
+  to { background-position: 200% 0; }
+}
+.splash-status {
+  margin-top: 12px;
+  font-size: 0.92rem;
+  opacity: 0.85;
+}
+.app-shell { position: relative; z-index: 2; }
 header {
   text-align: center;
   padding: 20px 0 10px;
   position: relative;
 }
 header h1 {
-  font-size: 1.8rem;
+  font-family: "Mountains of Christmas", cursive;
+  font-size: 2.2rem;
   color: var(--gold);
-  text-shadow: 0 0 10px rgba(255,215,0,0.5);
+  text-shadow: 0 0 12px rgba(240,193,75,0.45);
   margin-bottom: 4px;
 }
 header .sub {
   font-size: 0.95rem;
-  opacity: 0.85;
+  opacity: 0.9;
+}
+.garland {
+  height: 10px;
+  margin: 8px auto 0;
+  width: min(280px, 80%);
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, #c41e3a 0 14px, #f0c14b 14px 22px, #0f6b32 22px 36px);
+  box-shadow: 0 0 12px rgba(240,193,75,0.25);
 }
 .reminder {
-  background: rgba(196,30,58,0.25);
+  background: rgba(196,30,58,0.22);
   border-left: 4px solid var(--red);
   padding: 12px 16px;
   border-radius: 8px;
@@ -51,12 +153,13 @@ header .sub {
   font-size: 0.95rem;
 }
 .section {
-  background: rgba(255,255,255,0.08);
+  background: rgba(8, 28, 16, 0.62);
   backdrop-filter: blur(10px);
   border-radius: 16px;
   padding: 16px;
   margin-bottom: 14px;
-  border: 1px solid rgba(255,215,0,0.15);
+  border: 1px solid rgba(240,193,75,0.22);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.18);
 }
 .section h2 {
   color: var(--gold);
@@ -67,7 +170,7 @@ header .sub {
   gap: 8px;
 }
 .step {
-  background: rgba(0,0,0,0.25);
+  background: rgba(0,0,0,0.28);
   border-radius: 12px;
   padding: 14px;
   margin-bottom: 10px;
@@ -96,10 +199,11 @@ header .sub {
   border: none;
   border-radius: 12px;
   font-size: 1.05rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: transform 0.1s, background 0.2s;
   margin-top: 6px;
+  font-family: inherit;
 }
 .btn:active { transform: scale(0.97); }
 .btn-primary {
@@ -117,8 +221,9 @@ header .sub {
   color: white;
 }
 .btn-secondary {
-  background: rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.12);
   color: white;
+  border: 1px solid rgba(240,193,75,0.2);
 }
 .video-zone {
   text-align: center;
@@ -138,22 +243,23 @@ header .sub {
   margin-top: 6px;
 }
 .progress-bar {
-  height: 6px;
-  background: rgba(255,255,255,0.15);
-  border-radius: 3px;
+  height: 8px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 999px;
   margin: 12px 0 20px;
   overflow: hidden;
+  border: 1px solid rgba(240,193,75,0.2);
 }
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--red), var(--gold));
+  background: linear-gradient(90deg, var(--red), var(--gold), #2ecc71);
   width: 0%;
   transition: width 0.4s ease;
 }
 footer {
   text-align: center;
   font-size: 0.8rem;
-  opacity: 0.6;
+  opacity: 0.7;
   margin-top: 30px;
 }
 .big-signal {
@@ -161,20 +267,40 @@ footer {
   font-weight: bold;
   text-align: center;
   padding: 20px;
-  background: rgba(255,215,0,0.15);
+  background: rgba(240,193,75,0.14);
   border-radius: 16px;
   margin: 10px 0;
   border: 2px dashed var(--gold);
 }
 </style>
 </head>
-<body>
+<body class="splash-open">
 
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<div id="splash" class="splash" role="dialog" aria-modal="true" aria-labelledby="splashTitle">
+  <div class="splash-card">
+    <div class="splash-wreath">🎄</div>
+    <h1 id="splashTitle">Mission Noel 2026</h1>
+    <p class="splash-sub">Episode 2026 by Bruno Grillet</p>
+    <div class="splash-progress" aria-hidden="true">
+      <div class="splash-progress-fill" id="splashFill"></div>
+    </div>
+    <p class="splash-status" id="splashStatus">Préparation de la mission...</p>
+  </div>
+</div>
+
+<div class="app-shell">
 <header>
-  <h1>🎄 Scénario Noël 2026</h1>
+  <h1>🎄 Mission Noel 2026</h1>
   <div class="sub">Coordination de la soirée — Père Noël</div>
+  <div class="garland" aria-hidden="true"></div>
   <div id="syncStatus" style="font-size:0.8rem; margin-top:6px; opacity:0.7;">🔄 Connexion...</div>
 </header>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progress"></div>
+</div>
 
 <div class="reminder">
   <strong>⚠️ Rappel important :</strong> Après l’arrivée de tout le monde, penser à <strong>refermer la porte à clés</strong> et <strong>cacher les clés</strong> !
@@ -302,10 +428,11 @@ footer {
 </div>
 
 <footer>
-  Scénario Noël 2026 • Bonne soirée magique ✨<br>
+  Mission Noel 2026 • Episode 2026 by Bruno Grillet<br>
   Enceinte : SRS-XB23 (cachée près de la hotte)<br>
   <button onclick="resetScenario()" style="margin-top:12px; background:transparent; border:1px solid rgba(255,255,255,0.3); color:#aaa; padding:6px 12px; border-radius:6px; font-size:0.75rem;">Réinitialiser le scénario (tous)</button>
 </footer>
+</div>
 
 <script>
 const socket = io();
@@ -319,15 +446,76 @@ const totalSteps = 10;
 let completed = new Set();
 let isUpdatingFromRemote = false;
 
+function spawnSnow() {
+  const snow = document.getElementById('snow');
+  const flakes = 28;
+  for (let i = 0; i < flakes; i++) {
+    const flake = document.createElement('span');
+    flake.textContent = Math.random() > 0.5 ? '❄' : '❅';
+    flake.style.left = Math.random() * 100 + 'vw';
+    flake.style.fontSize = 10 + Math.random() * 16 + 'px';
+    flake.style.animationDuration = 7 + Math.random() * 10 + 's';
+    flake.style.animationDelay = -Math.random() * 12 + 's';
+    flake.style.opacity = 0.35 + Math.random() * 0.55;
+    snow.appendChild(flake);
+  }
+}
+
+function startSplash() {
+  const splash = document.getElementById('splash');
+  const fill = document.getElementById('splashFill');
+  const status = document.getElementById('splashStatus');
+  const duration = 8000;
+  const start = performance.now();
+  const messages = [
+    { at: 0, text: 'Préparation de la mission...' },
+    { at: 0.22, text: 'Chargement du QG du Père Noël...' },
+    { at: 0.48, text: 'Synchronisation des lutins...' },
+    { at: 0.72, text: 'Vérification de la hotte...' },
+    { at: 0.9, text: 'Mission presque prête...' }
+  ];
+
+  function fakeProgress(t) {
+    if (t < 0.18) return t / 0.18 * 0.22;
+    if (t < 0.42) return 0.22 + (t - 0.18) / 0.24 * 0.28;
+    if (t < 0.58) return 0.50 + (t - 0.42) / 0.16 * 0.08;
+    if (t < 0.86) return 0.58 + (t - 0.58) / 0.28 * 0.30;
+    return 0.88 + (t - 0.86) / 0.14 * 0.12;
+  }
+
+  function tick(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const pct = Math.min(100, fakeProgress(t) * 100);
+    fill.style.width = pct + '%';
+    const current = [...messages].reverse().find(m => t >= m.at);
+    if (current) status.textContent = current.text;
+    if (t < 1) {
+      requestAnimationFrame(tick);
+      return;
+    }
+    fill.style.width = '100%';
+    status.textContent = 'Mission prête ✨';
+    splash.classList.add('hide');
+    document.body.classList.remove('splash-open');
+    setTimeout(() => splash.remove(), 600);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+spawnSnow();
+startSplash();
+
 function updateProgress() {
   const pct = (completed.size / totalSteps) * 100;
-  document.getElementById('progress').style.width = pct + '%';
+  const bar = document.getElementById('progress');
+  if (bar) bar.style.width = pct + '%';
 }
 
 function applyCompletedState(steps) {
   isUpdatingFromRemote = true;
   completed = new Set(steps || []);
-  
+
   for (let i = 1; i <= totalSteps; i++) {
     const el = document.getElementById('step' + i);
     if (!el) continue;
@@ -342,7 +530,7 @@ function applyCompletedState(steps) {
 
 function markDone(n) {
   if (isUpdatingFromRemote) return;
-  
+
   completed.add(n);
   fetch('/api/state', {
     method: 'POST',
@@ -352,11 +540,10 @@ function markDone(n) {
     console.error(err);
     alert('Erreur de synchronisation');
   });
-  
+
   if (navigator.vibrate) navigator.vibrate(50);
 }
 
-// Temps réel via Socket.io
 socket.on('connect', () => {
   document.getElementById('syncStatus').textContent = '✅ Connecté';
   document.getElementById('syncStatus').style.color = '#90ee90';
@@ -377,18 +564,17 @@ function resetScenario() {
   }
 }
 
-// --- Audio Bluetooth (local) ---
 document.getElementById('audioInput').addEventListener('change', function(e) {
   const file = e.target.files[0];
   if (!file) return;
   audioFile = file;
   if (audioUrl) URL.revokeObjectURL(audioUrl);
   audioUrl = URL.createObjectURL(file);
-  
+
   if (audioElement) audioElement.pause();
   audioElement = new Audio(audioUrl);
   audioElement.preload = 'auto';
-  
+
   document.getElementById('audioStatus').textContent = '✅ Son prêt : ' + file.name;
   document.getElementById('testAudioBtn').disabled = false;
 });
@@ -449,18 +635,17 @@ function sayCoucou() {
   if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
 }
 
-// --- Vidéo (local) ---
 document.getElementById('videoInput').addEventListener('change', function(e) {
   const file = e.target.files[0];
   if (!file) return;
   videoFile = file;
   if (videoUrl) URL.revokeObjectURL(videoUrl);
   videoUrl = URL.createObjectURL(file);
-  
+
   const preview = document.getElementById('videoPreview');
   preview.src = videoUrl;
   preview.style.display = 'block';
-  
+
   document.getElementById('videoStatus').textContent = '✅ Vidéo prête : ' + file.name;
   document.getElementById('launchVideoBtn').disabled = false;
 });
